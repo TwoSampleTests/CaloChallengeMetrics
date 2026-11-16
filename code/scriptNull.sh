@@ -12,23 +12,23 @@
 
 #SUBMISSIONS_DIR="../results/Dataset_2/submissions"
 
-REFERENCE_FILE="../results/Dataset_3/data/dataset_3_full.hdf5"
-OUTPUT_DIR="../results/Dataset_3/"
-LOG_DIR="../results/Dataset_3/logs"
+REFERENCE_FILE="../results/Dataset_1_photons/data/dataset_1_photons_2.hdf5"
+OUTPUT_DIR="../results/Dataset_1_photons/"
+LOG_DIR="../results/Dataset_1_photons/logs"
 
 # ==========================================
 # Python Script Parameters
 # ==========================================
 PYTHON_SCRIPT="evaluate_hypothesis.py" 
-PARTICLE_TYPE="electron"  #pion, photon, electron
-DATASET="3"  # 1, 2, or 3
+PARTICLE_TYPE="photon"  #pion, photon, electron
+DATASET="1"  # 1, 2, or 3
 MODE="all"
 # Using arrays for arguments that take multiple values
 METRICS=("ks" "swd" "sks") #"ks" "swd" "sks" "mmd"
-BATCHSIZES=( "20000") #"100" "500" "1000" "5000" "10000" "20000"
+BATCHSIZES=( "50000") #"100" "500" "1000" "5000" "10000" "20000"
 NITER="1000"
 NSLICES="200"  #slices for SWD, SKS default: 200
-MIN_ENERGY="0.01515"  # minimal readout per voxel, ds1: 10, ds2/3: 0.5 keV / 0.033= 0.01515 scaling factor
+MIN_ENERGY="10"  # minimal readout per voxel, ds1: 10, ds2/3: 0.5 keV / 0.033= 0.01515 scaling factor
 SMALL_SAMPLE="1"
 CPU="/CPU:2"  # choose CPU from available
 GPU="/device:GPU:2"  # choose GPU from available
@@ -61,9 +61,9 @@ mkdir -p "$MODEL_OUTPUT_DIR"
 echo "Running null evaluation on: $MODEL_NAME" | tee -a "$LOG_FILE"
 echo "Saving results to: $MODEL_OUTPUT_DIR" | tee -a "$LOG_FILE"
 
+echo "------------------------------------------------" | tee -a "$LOG_FILE"
 
-#TF_FORCE_GPU_ALLOW_GROWTH=true\           #to better allocate memory and avoid OOM issues 
-python "$PYTHON_SCRIPT" \
+TF_FORCE_GPU_ALLOW_GROWTH=true python "$PYTHON_SCRIPT" \
     --reference_file "$REFERENCE_FILE" \
     --output_dir "$MODEL_OUTPUT_DIR" \
     --particle_type "$PARTICLE_TYPE" \
@@ -78,7 +78,7 @@ python "$PYTHON_SCRIPT" \
     --nslices "$NSLICES" \
     --min_energy "$MIN_ENERGY" \
     --small_sample "$SMALL_SAMPLE" \
-    2>&1 | tee -a "$LOG_FILE" \
+    2>&1 | tee -a "$LOG_FILE"
     
 echo "Finished: $MODEL_NAME" | tee -a "$LOG_FILE"
 echo "------------------------------------------------" | tee -a "$LOG_FILE"
