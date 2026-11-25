@@ -74,6 +74,20 @@ def dict_to_array(data_dict):
     # shape (N,n_layer)
     return matrix
 
+def check_gpu_memory(i, device="GPU:0"):
+    mem = tf.config.experimental.get_memory_info(device)
+
+    current = mem["current"] / 1024**3
+    peak = mem["peak"] / 1024**3
+
+    print(
+        f"Iteration {i} | "
+        f"Device: {device} | "
+        f"Current: {current:.2f} GiB | "
+        f"Peak: {peak:.2f} GiB"
+    )
+
+
 def compute_distributions(
     metrics_config: dict,
     unique_key: str,
@@ -89,6 +103,7 @@ def compute_distributions(
     prefetched_classes: dict = None,
     metrics = None, 
     submission_file: bool = False,
+    parallel_batch_size_limit: int = None,
 ):
     if prefetched_classes is None:
         prefetched_classes = {}
@@ -160,18 +175,33 @@ def compute_distributions(
             
         if "cpu_dev" in inspect.signature(test_fn).parameters:
             call_kwargs["cpu_dev"] = meta.get("cpu_dev", "/CPU:0")
-
+    
         t0 = time.time()
-        test_fn(**call_kwargs)
+        if parallel_batch_size_limit is not None:
+            # If the batch size exceeds the limit, we can split the batch computation into smaller chunks smaller than the limit
+            if batch_size_test > parallel_batch_size_limit:
+                num_chunks = (batch_size_test + parallel_batch_size_limit - 1) // parallel_batch_size_limit
+                print (f"[{name}] Batch size {batch_size_test} exceeds limit {parallel_batch_size_limit}. Splitting into {num_chunks} chunks.")
+                for i in range(num_chunks):
+                    chunk_size = min(parallel_batch_size_limit, batch_size_test - i * parallel_batch_size_limit)
+                    obj._Inputs._batch_size_test = chunk_size
+                    check_gpu_memory(i, device=call_kwargs.get("gpu_dev", "/device:GPU:0"))
+                    print (f"[{name}] Processing chunk {i + 1} of {num_chunks} of size {chunk_size}.")
+                    test_fn(**call_kwargs) # repetitive calls of test_fs already accumulate results in obj.Results
+            else:
+                test_fn(**call_kwargs)
+        else :
+            test_fn(**call_kwargs)
         t1 = time.time()
         exec_time = t1 - t0
 
         result_key = meta["result_key"]
-        
         raw_arr = np.array(obj.Results[0].result_value[result_key])
         for i in range(1, len(obj.Results)):
             raw_arr = np.concatenate((raw_arr, np.array(obj.Results[i].result_value[result_key])))
-
+        #take the mean of the result value over niter samples as to have niter values at the end 
+        if raw_arr.size > niter:
+            raw_arr = raw_arr.reshape(niter, -1).mean(axis=1)
         ns_eff = batch_size_test / 2.0  
         scale_func = meta.get("scale_func")
         scale = scale_func(ns_eff, ndims) if callable(scale_func) else 1.0
@@ -179,6 +209,9 @@ def compute_distributions(
         arr_scaled = raw_arr * scale
 
         total_time = sum(res.__dict__.get('computing_time', 0.0) for res in obj.Results)
+
+
+
 
         res_dict = {
             "alt_array"  if submission_file else "null_array": arr_scaled,
@@ -249,7 +282,8 @@ def main():
     parser.add_argument('--gpu', type=str, required=True, choices=["/device:GPU:0","/device:GPU:1","/device:GPU:2"], default="/device:GPU:0") 
     # 10. Overwrite option 
     parser.add_argument('--overwrite', action='store_true')
-    
+    # 11. parallel batch size limit
+    parser.add_argument('--parallel_batch_size_limit', type=int, required=False)
     
     
     args = parser.parse_args()
@@ -278,6 +312,10 @@ def main():
     gpu_dev = args.gpu
     max_vectorize = args.max_vectorize
     overwrite = args.overwrite
+    parallel_batch_size_limit = args.parallel_batch_size_limit
+
+    
+
 
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
@@ -479,7 +517,7 @@ def main():
                                                     "scale_func": lambda ns, _ : np.sqrt(ns),
                                                     "scale_func_string": "lambda ns, _: np.sqrt(ns)",
                                                     "test_config": test_config_alt,
-                                                    "max_vectorize": 1000,
+                                                    "max_vectorize": 10,
                                                     "latex": "$t_{\overline{\mathrm{KS}}}$",
                                                     "null_file": os.path.join(hypotheses_dir,"KS.json")},
                                             "sks": {"name": "sks",
@@ -539,7 +577,8 @@ def main():
                     overwrite=overwrite,
                     prefetched_classes=prefetched_classes,
                     metrics=metrics,
-                    submission_file= Alt
+                    submission_file= Alt,
+                    parallel_batch_size_limit=parallel_batch_size_limit
                 )
 
                 # Define your Confidence Levels
@@ -688,7 +727,7 @@ def main():
                                                 "scale_func": lambda ns, _ : np.sqrt(ns),
                                                 "scale_func_string": "lambda ns, _: np.sqrt(ns)",
                                                 "test_config": test_config_alt,
-                                                "max_vectorize": 6480,                                         ## possibly add an argument to the arg parser for each case
+                                                "max_vectorize": 10,                                      
                                                 "latex": "$t_{\overline{\mathrm{KS}}}$",
                                                 "null_file": os.path.join(hypotheses_dir,"KS.json")},
                                         "sks": {"name": "sks",
@@ -703,7 +742,7 @@ def main():
                                                 "scale_func": lambda ns, _ : np.sqrt(ns),
                                                 "scale_func_string": "lambda ns, _: np.sqrt(ns)",
                                                 "test_config": test_config_alt,
-                                                "max_vectorize": 10,
+                                                "max_vectorize": 100,
                                                 "latex": "$t_{\mathrm{SKS}}$",
                                                 "null_file": os.path.join(hypotheses_dir,"SKS.json")},
                                         "swd": {"name": "swd",
@@ -749,7 +788,8 @@ def main():
                 overwrite=overwrite,
                 prefetched_classes=prefetched_classes,
                 metrics=metrics,
-                submission_file= Alt
+                submission_file= Alt,
+                parallel_batch_size_limit=parallel_batch_size_limit
             )
 
             # Define your Confidence Levels

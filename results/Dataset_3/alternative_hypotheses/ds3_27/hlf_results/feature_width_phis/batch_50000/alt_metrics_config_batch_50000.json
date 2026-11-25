@@ -1,0 +1,195 @@
+{
+    "HLF_metrics": {
+        "mmd": {
+            "name": "mmd",
+            "object_name": "MMDMetricNull",
+            "class_name": "GMetrics.MMDMetric",
+            "kwargs": {
+                "degree": 4,
+                "block_size": 10000,
+                "normalise": false,
+                "verbose": true
+            },
+            "result_key": "metric_list",
+            "scale_func": "callable: <lambda>",
+            "scale_func_string": "lambda ns, ndims: 1",
+            "test_config": {
+                "niter": 1000,
+                "batch_size_test": 50000,
+                "batch_size_gen": 10000,
+                "small_sample_threshold": 1,
+                "dtype_input": "float32",
+                "seed_input": 42,
+                "use_tf": true,
+                "mirror_strategy": false,
+                "verbose": false
+            },
+            "max_vectorize": 8,
+            "latex": "$t_{\\mathrm{MMD}}$",
+            "null_file": "../results/Dataset_3/alternative_hypotheses/ds3_27/hlf_results/feature_width_phis/batch_50000/alt_hypotheses_batch_50000/MMD.json"
+        },
+        "ks": {
+            "name": "ks",
+            "gpu_dev": "/device:GPU:0",
+            "cpu_dev": "/CPU:0",
+            "object_name": "KSTestNull",
+            "class_name": "GMetrics.KSTest",
+            "kwargs": {
+                "verbose": false
+            },
+            "result_key": "statistic_means",
+            "scale_func": "callable: <lambda>",
+            "scale_func_string": "lambda ns, _: np.sqrt(ns)",
+            "test_config": {
+                "niter": 1000,
+                "batch_size_test": 50000,
+                "batch_size_gen": 10000,
+                "small_sample_threshold": 1,
+                "dtype_input": "float32",
+                "seed_input": 42,
+                "use_tf": true,
+                "mirror_strategy": false,
+                "verbose": false
+            },
+            "max_vectorize": 10,
+            "latex": "$t_{\\overline{\\mathrm{KS}}}$",
+            "null_file": "../results/Dataset_3/alternative_hypotheses/ds3_27/hlf_results/feature_width_phis/batch_50000/alt_hypotheses_batch_50000/KS.json",
+            "thresholds": [
+                [
+                    0.68,
+                    [
+                        680,
+                        320
+                    ],
+                    20.95873260498047
+                ],
+                [
+                    0.95,
+                    [
+                        950,
+                        50
+                    ],
+                    21.22014617919922
+                ],
+                [
+                    0.99,
+                    [
+                        990,
+                        10
+                    ],
+                    21.370040893554688
+                ]
+            ]
+        },
+        "sks": {
+            "name": "sks",
+            "gpu_dev": "/device:GPU:0",
+            "cpu_dev": "/CPU:0",
+            "object_name": "SKSTestNull",
+            "class_name": "GMetrics.SKSTest",
+            "kwargs": {
+                "nslices": 200,
+                "seed_slicing": 42,
+                "verbose": false
+            },
+            "result_key": "metric_means",
+            "scale_func": "callable: <lambda>",
+            "scale_func_string": "lambda ns, _: np.sqrt(ns)",
+            "test_config": {
+                "niter": 1000,
+                "batch_size_test": 50000,
+                "batch_size_gen": 10000,
+                "small_sample_threshold": 1,
+                "dtype_input": "float32",
+                "seed_input": 42,
+                "use_tf": true,
+                "mirror_strategy": false,
+                "verbose": false
+            },
+            "max_vectorize": 10,
+            "latex": "$t_{\\mathrm{SKS}}$",
+            "null_file": "../results/Dataset_3/alternative_hypotheses/ds3_27/hlf_results/feature_width_phis/batch_50000/alt_hypotheses_batch_50000/SKS.json",
+            "thresholds": [
+                [
+                    0.68,
+                    [
+                        680,
+                        320
+                    ],
+                    17.712692260742188
+                ],
+                [
+                    0.95,
+                    [
+                        950,
+                        50
+                    ],
+                    17.97045135498047
+                ],
+                [
+                    0.99,
+                    [
+                        990,
+                        10
+                    ],
+                    18.076101303100586
+                ]
+            ]
+        },
+        "swd": {
+            "name": "swd",
+            "gpu_dev": "/device:GPU:0",
+            "cpu_dev": "/CPU:0",
+            "object_name": "SWDMetricNull",
+            "class_name": "GMetrics.SWDMetric",
+            "kwargs": {
+                "nslices": 200,
+                "seed_slicing": 42,
+                "verbose": false
+            },
+            "result_key": "metric_means",
+            "scale_func": "callable: <lambda>",
+            "scale_func_string": "lambda ns, ndims: np.sqrt(ns/ndims)",
+            "test_config": {
+                "niter": 1000,
+                "batch_size_test": 50000,
+                "batch_size_gen": 10000,
+                "small_sample_threshold": 1,
+                "dtype_input": "float32",
+                "seed_input": 42,
+                "use_tf": true,
+                "mirror_strategy": false,
+                "verbose": false
+            },
+            "max_vectorize": 10,
+            "latex": "$t_{\\mathrm{SW}}$",
+            "null_file": "../results/Dataset_3/alternative_hypotheses/ds3_27/hlf_results/feature_width_phis/batch_50000/alt_hypotheses_batch_50000/SWD.json",
+            "thresholds": [
+                [
+                    0.68,
+                    [
+                        680,
+                        320
+                    ],
+                    26.80962562561035
+                ],
+                [
+                    0.95,
+                    [
+                        950,
+                        50
+                    ],
+                    27.297828674316406
+                ],
+                [
+                    0.99,
+                    [
+                        990,
+                        10
+                    ],
+                    27.563249588012695
+                ]
+            ]
+        }
+    }
+}

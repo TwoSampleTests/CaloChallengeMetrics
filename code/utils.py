@@ -10,7 +10,7 @@ from typing import Union
 sys.path.append("../")  # Adjust this path as needed to point to your project root
 import GMetrics
 import NysMMD
-
+import gc
 
 
 
@@ -25,16 +25,34 @@ class PrefetchedMixin:
         import sys
         from timeit import default_timer as timer
         
-        ndims = self.Inputs.ndims
+        
+        ndims = int(self.Inputs.ndims)
         niter = int(self.get_niter_batch_size_tf()[0])
         batch_size = int(self.get_niter_batch_size_tf()[1])
-        
-        max_vectorize = int(tf.maximum(max_vectorize, ndims))  # you always want to get at least ndims for each parallel calculation to do at least 1 calculation of the whole batch
-        chunk_size = int(max_vectorize // ndims)              
-        if chunk_size > niter: chunk_size = niter              
-        if chunk_size < 1: chunk_size = 1                     
-        nchunks = math.ceil(niter / chunk_size)                
-        
+
+        # Limite esplicito alle iterazioni contemporanee
+        if batch_size > 10000:
+            max_parallel_iters = 1
+        else:
+            max_parallel_iters = 10
+        max_vectorize = max(int(max_vectorize), ndims)
+        max_chunk_size = min(max_vectorize // ndims, max_parallel_iters, niter)
+        # Il divisore più grande che rispetta il limite
+        chunk_size = next(
+            k for k in range(max_chunk_size, 0, -1)
+            if niter % k == 0
+        )
+        nchunks = niter // chunk_size
+        print(
+            f"Prefetched pipeline setup: "
+            f"niter={niter}, "
+            f"batch_size={batch_size}, "
+            f"ndims={ndims}, "
+            f"chunk_size={chunk_size}, "
+            f"nchunks={nchunks}, "
+            f"max_vectorize={max_vectorize}"
+        )
+                         
         # --- LOGGING SETUP ---
         if self.verbose:
             print(f"nchunks = {nchunks}")
@@ -106,6 +124,8 @@ class PrefetchedMixin:
         ds = ds.map(fast_compute, num_parallel_calls=1)
         ds = ds.prefetch(tf.data.AUTOTUNE)
         
+        
+        
         return ds, niter, chunk_size
 
 
@@ -121,16 +141,7 @@ class PrefetchedMMDTest(GMetrics.MMDMetric,PrefetchedMixin):
         from timeit import default_timer as timer
         from scipy.stats import iqr
         
-        dtype = tf.as_dtype(self.Inputs.dtype)
-        ndims = self.Inputs.ndims
-        niter = int(self.get_niter_batch_size_tf()[0])
         batch_size = int(self.get_niter_batch_size_tf()[1])
-        max_vectorize_calc = int(tf.maximum(max_vectorize, ndims))
-        chunk_size = int(max_vectorize_calc // ndims)
-        if chunk_size > niter: chunk_size = niter
-        if chunk_size < 1: chunk_size = 1
-        
-        #auto_k: int = int(np.sqrt(2*batch_size)*2)  #if bs=100 --> k=28, bs=10000 -->k=282
         auto_k: int = min(batch_size, int(2 * np.sqrt(2 * batch_size)))
         
         def compute_mmd_nys_native(d1_chunk, d2_chunk, gpu_dev, cpu_dev, k=auto_k):
@@ -183,15 +194,8 @@ class PrefetchedKSTest(GMetrics.KSTest, PrefetchedMixin):
         from timeit import default_timer as timer
 
         dtype = tf.as_dtype(self.Inputs.dtype)
-        ndims = self.Inputs.ndims
-        niter = int(self.get_niter_batch_size_tf()[0])
-        batch_size = int(self.get_niter_batch_size_tf()[1])
-        max_vectorize_calc = int(tf.maximum(max_vectorize, ndims))
-        chunk_size = int(max_vectorize_calc // ndims)
-        if chunk_size > niter: chunk_size = niter
-        if chunk_size < 1: chunk_size = 1
 
-        def compute_ks_native(d1_chunk, d2_chunk, gpu_dev, cpu_dev):
+        """def compute_ks_native(d1_chunk, d2_chunk, gpu_dev, cpu_dev):
             with tf.device(gpu_dev):
                 d1_T = tf.transpose(d1_chunk, perm=[0, 2, 1]) 
                 d2_T = tf.transpose(d2_chunk, perm=[0, 2, 1]) 
@@ -203,7 +207,7 @@ class PrefetchedKSTest(GMetrics.KSTest, PrefetchedMixin):
                 d1_sorted = tf.sort(d1_flat, axis=-1)
                 d2_sorted = tf.sort(d2_flat, axis=-1)
                 
-                data_all = tf.concat([d1_sorted, d2_sorted], axis=-1) ###tf.sort(tf.concat([d1_sorted, d2_sorted], axis=-1), axis=-1) #second sort useless(?) changed
+                data_all = tf.concat([d1_sorted, d2_sorted], axis=-1) 
                 
                 n1 = tf.cast(batch_size, dtype)
                 n2 = tf.cast(batch_size, dtype)
@@ -229,27 +233,158 @@ class PrefetchedKSTest(GMetrics.KSTest, PrefetchedMixin):
                 pvals = tf.reshape(prob, [chunk_size, ndims])
                 
                 return (tf.reduce_mean(stats, 1), tf.math.reduce_std(stats, 1), stats,
-                        tf.reduce_mean(pvals, 1), tf.math.reduce_std(pvals, 1), pvals)
+                        tf.reduce_mean(pvals, 1), tf.math.reduce_std(pvals, 1), pvals)"""
+        
+        feature_block_size = 4096  # Adjust this based on memory constraints and performance
 
+        def compute_ks_native(d1_chunk, d2_chunk, gpu_dev, cpu_dev):  # d1_chunk and d2_chunk have shape (chunk_size, batch_size, ndims)
+            with tf.device(gpu_dev):
+
+                # Shape originale: (chunk_size, batch_size, ndims)
+                n_parallel = tf.shape(d1_chunk)[0]
+                n_samples = tf.shape(d1_chunk)[1]
+                n_features = tf.shape(d1_chunk)[2]
+
+                n1 = tf.cast(n_samples, dtype)
+                n2 = n1
+                en = (n1 * n2) / (n1 + n2)
+
+                k_values = tf.range(-10, 11, dtype=tf.float64)
+
+                # Salviamo soltanto statistiche e p-value
+                stats_ta = tf.TensorArray(
+                    dtype=dtype,
+                    size=0,
+                    dynamic_size=True,
+                    infer_shape=False,
+                    element_shape=tf.TensorShape([None, None])
+                )
+
+                pvals_ta = tf.TensorArray(
+                    dtype=dtype,
+                    size=0,
+                    dynamic_size=True,
+                    infer_shape=False,
+                    element_shape=tf.TensorShape([None, None])
+                )
+
+                def cond(start, idx, stats_ta, pvals_ta):
+                    return start < n_features
+
+                def body(start, idx, stats_ta, pvals_ta):
+
+                    end = tf.minimum(start + feature_block_size, n_features)
+                    block_ndims = end - start
+
+                    # Estrai SOLO le feature del blocco
+                    d1 = d1_chunk[:, :, start:end]  # shape (chunk_size, batch_size, block_ndims)
+                    d2 = d2_chunk[:, :, start:end]
+
+                    # (C, B, D_block) -> (C*D_block, B)
+                    d1 = tf.reshape(tf.transpose(d1, [0, 2, 1]), [-1, n_samples])
+                    d2 = tf.reshape(tf.transpose(d2, [0, 2, 1]), [-1, n_samples])
+
+                    # Statistica KS
+                    d1_sorted = tf.sort(d1, axis=-1)
+                    d2_sorted = tf.sort(d2, axis=-1)
+
+                    data_all = tf.concat([d1_sorted, d2_sorted], axis=-1)
+
+                    cdf1 = tf.cast(tf.searchsorted(d1_sorted, data_all, side='right'), dtype) / n1
+                    cdf2 = tf.cast(tf.searchsorted(d2_sorted, data_all, side='right'),dtype) / n2
+                    max_abs_diff = tf.reduce_max(tf.abs(cdf1 - cdf2), axis=-1)
+
+                    # Calcolo dei p-value
+                    z = tf.sqrt(en) * max_abs_diff
+                    z_expanded = tf.expand_dims(z, -1)
+                    z64 = tf.cast(z_expanded, tf.float64)
+                    terms = (tf.pow(tf.cast(-1.0, tf.float64), k_values)* tf.exp(-2.0 * (k_values**2) * (z64**2)))
+                    prob = tf.clip_by_value(1.0 - tf.reduce_sum(terms, axis=-1), 0.0, 1.0)
+                    prob = tf.cast(prob, dtype)
+
+                    # (C, D_block)
+                    stats_block = tf.reshape(max_abs_diff, [n_parallel, block_ndims])
+                    pvals_block = tf.reshape(prob, [n_parallel, block_ndims])
+
+                    # (D_block, C), per concatenare le feature
+                    stats_ta = stats_ta.write(idx, tf.transpose(stats_block))
+                    pvals_ta = pvals_ta.write(idx, tf.transpose(pvals_block))
+
+                    return end, idx + 1, stats_ta, pvals_ta
+
+                _, _, stats_ta, pvals_ta = tf.while_loop(
+                    cond,
+                    body,
+                    loop_vars=(
+                        tf.constant(0, dtype=tf.int32),
+                        tf.constant(0, dtype=tf.int32),
+                        stats_ta,
+                        pvals_ta
+                    ),
+                    parallel_iterations=1
+                )
+
+                # Ricostruzione: (C, ndims)
+                stats = tf.transpose(stats_ta.concat())
+                pvals = tf.transpose(pvals_ta.concat())
+
+                return (
+                    tf.reduce_mean(stats, axis=1),
+                    tf.math.reduce_std(stats, axis=1),
+                    stats,
+                    tf.reduce_mean(pvals, axis=1),
+                    tf.math.reduce_std(pvals, axis=1),
+                    pvals
+                )
+    
         self._start = timer()
-        
-        ds, _, _ = self._build_pipeline(max_vectorize, compute_ks_native, gpu_device=gpu_dev, cpu_device= cpu_dev)
-        results = [list(x) for x in ds]
-        
+
+        ds, niter, chunk_size = self._build_pipeline(
+            max_vectorize,
+            compute_ks_native,
+            gpu_device=gpu_dev,
+            cpu_device=cpu_dev
+        )
+        # Stesso dtype dei risultati TensorFlow
+        np_dtype = tf.as_dtype(self.Inputs.dtype).as_numpy_dtype
+        ndims = int(self.Inputs.ndims)
+        # Preallocazione in RAM CPU
+        res_val = {
+            "statistic_means": np.empty((niter,), dtype=np_dtype),
+            "statistic_stds":  np.empty((niter,), dtype=np_dtype),
+            "statistic_lists": np.empty((niter, ndims), dtype=np_dtype),
+            "pvalue_means":    np.empty((niter,), dtype=np_dtype),
+            "pvalue_stds":     np.empty((niter,), dtype=np_dtype),
+            "pvalue_lists":    np.empty((niter, ndims), dtype=np_dtype),
+        }
+
+        offset = 0
+
+        for tensors in ds:
+            # Trasferisce solo i risultati del chunk corrente
+            # dalla GPU alla RAM CPU
+            values = [t.numpy() for t in tensors]
+            n_chunk = values[0].shape[0]
+            end = offset + n_chunk
+
+            if end > niter:
+                raise RuntimeError("More iterations than expected")
+            # Copia i risultati direttamente negli array NumPy
+            for key, value in zip(res_val, values):
+                res_val[key][offset:end] = value
+            offset = end
+            # Rimuove i riferimenti ai tensori del chunk
+            del tensors, values
+
+        if offset != niter:
+            raise RuntimeError(
+                f"Expected {niter} iterations, got {offset}"
+            )
+        del ds
         self._end = timer()
         
         if self.verbose:
-            print(f"KS tests calculation completed in {self._end - self._start:.4f} seconds.")
-        
-        cols = list(zip(*results)) 
-        res_val = {
-            "statistic_means": np.concatenate([x.numpy() for x in cols[0]]),
-            "statistic_stds":  np.concatenate([x.numpy() for x in cols[1]]),
-            "statistic_lists": np.concatenate([x.numpy() for x in cols[2]]),
-            "pvalue_means":    np.concatenate([x.numpy() for x in cols[3]]),
-            "pvalue_stds":     np.concatenate([x.numpy() for x in cols[4]]),
-            "pvalue_lists":    np.concatenate([x.numpy() for x in cols[5]]),
-        }
+            print(f"KS tests calculation completed in " f"{self._end - self._start:.4f} seconds.")
         self.Results.append(GMetrics.base.TwoSampleTestResult(datetime.datetime.now().isoformat(), "KS Test_tf_prefetched", {**self.param_dict, "backend": "tf_prefetched"}, res_val))
 
 
@@ -270,60 +405,91 @@ class PrefetchedSKSTest(GMetrics.SKSTest, PrefetchedMixin):
         
         niter = int(self.get_niter_batch_size_tf()[0])
         batch_size = int(self.get_niter_batch_size_tf()[1])
-        max_vectorize_calc = int(tf.maximum(max_vectorize, ndims))
-        chunk_size = int(max_vectorize_calc // ndims)
-        if chunk_size > niter: chunk_size = niter
-        if chunk_size < 1: chunk_size = 1
+        max_vectorize = max(int(max_vectorize), int(ndims))
+        max_chunk_size = min(max_vectorize // ndims, niter)
+        chunk_size = next(
+            k for k in range(max_chunk_size, 0, -1)
+            if niter % k == 0)
 
         def compute_sks_native(d1_chunk, d2_chunk, gpu_dev, cpu_dev):
             with tf.device(gpu_dev):
-                p1 = tf.einsum('cbd,sd->cbs', d1_chunk, dirs)
+                p1 = tf.einsum('cbd,sd->cbs', d1_chunk, dirs) #shape (chunk_size, batch_size, ndims) X (dirs, ndims) = (chunk_size, batch_size, dirs)
                 p2 = tf.einsum('cbd,sd->cbs', d2_chunk, dirs)
                 
-                p1_T = tf.transpose(p1, perm=[0, 2, 1])
+                p1_T = tf.transpose(p1, perm=[0, 2, 1]) #shape (chunk_size, dirs, batch_size)
                 p2_T = tf.transpose(p2, perm=[0, 2, 1])
                 
-                n_tests = chunk_size * tf.shape(dirs)[0] 
-                
-                p1_flat = tf.reshape(p1_T, [n_tests, batch_size])
-                p2_flat = tf.reshape(p2_T, [n_tests, batch_size])
-                
-                d1_sorted = tf.sort(p1_flat, axis=-1)
+                p1_flat = tf.reshape(p1_T, [-1, tf.shape(p1_T)[-1]]) #shape (chunk_size * dirs, batch_size)
+                p2_flat = tf.reshape(p2_T, [-1, tf.shape(p2_T)[-1]])
+                                
+                d1_sorted = tf.sort(p1_flat, axis=-1) # sort along the last axis (batch_size)
                 d2_sorted = tf.sort(p2_flat, axis=-1)
                 
-                data_all = tf.sort(tf.concat([d1_sorted, d2_sorted], axis=-1), axis=-1)
+                data_all = tf.concat([d1_sorted, d2_sorted], axis=-1) 
                 
                 B_f = tf.cast(batch_size, dtype)
+                # cumulative is computed as the index of the rightmost value less than or equal to each value in data_all (searchsorted method), divided by the total number of samples
+                cdf1 = tf.cast(tf.searchsorted(d1_sorted, data_all, side='right'), dtype) / B_f # compute the empirical CDF for d1
+                cdf2 = tf.cast(tf.searchsorted(d2_sorted, data_all, side='right'), dtype) / B_f # compute the empirical CDF for d2
                 
-                cdf1 = tf.cast(tf.searchsorted(d1_sorted, data_all, side='right'), dtype) / B_f
-                cdf2 = tf.cast(tf.searchsorted(d2_sorted, data_all, side='right'), dtype) / B_f
-                
-                cddiffs = cdf1 - cdf2
+                cddiffs = cdf1 - cdf2 # KS test statistic is the maximum absolute difference between the two empirical CDFs
                 max_abs_diff = tf.reduce_max(tf.abs(cddiffs), axis=-1)
                 
-                ks_proj = tf.reshape(max_abs_diff, [chunk_size, tf.shape(dirs)[0]])
+                ks_proj = tf.reshape(max_abs_diff, [tf.shape(p1_T)[0], tf.shape(p1_T)[1]]) #restore shape to (chunk_size, dirs)
                 
-                sks_mean = tf.reduce_mean(ks_proj, axis=1) 
+                sks_mean = tf.reduce_mean(ks_proj, axis=1) #mean over the slices (dirs) for each chunk
                 sks_std = tf.math.reduce_std(ks_proj, axis=1) 
                 
                 return sks_mean, sks_std, ks_proj
 
+        
         self._start = timer()
-        
-        ds, _, _ = self._build_pipeline(max_vectorize, compute_sks_native, gpu_device=gpu_dev, cpu_device= cpu_dev)
-        results = [list(x) for x in ds]
-        
+
+        ds, niter, chunk_size = self._build_pipeline(
+            max_vectorize,
+            compute_sks_native,
+            gpu_device=gpu_dev,
+            cpu_device=cpu_dev
+        )
+
+        # Stesso dtype dei risultati TensorFlow
+        np_dtype = tf.as_dtype(self.Inputs.dtype).as_numpy_dtype
+        nslices = int(tf.shape(dirs)[0])
+
+        # Preallocazione degli array nella RAM CPU
+        res_val = {
+            "metric_means": np.empty((niter,), dtype=np_dtype),
+            "metric_stds":  np.empty((niter,), dtype=np_dtype),
+            "metric_lists": np.empty((niter, nslices), dtype=np_dtype),
+        }
+
+        offset = 0
+
+        for tensors in ds:
+            # Trasferisce solo il chunk corrente in RAM CPU
+            values = [t.numpy() for t in tensors]
+
+            n_chunk = values[0].shape[0]
+            end = offset + n_chunk
+
+            if end > niter:
+                raise RuntimeError("More iterations than expected")
+            # Copia direttamente negli array NumPy definitivi
+            for key, value in zip(res_val, values):
+                res_val[key][offset:end] = value
+            offset = end
+            # Rilascia i riferimenti ai tensori TensorFlow
+            del tensors, values
+
+        if offset != niter:
+            raise RuntimeError(
+                f"Expected {niter} iterations, got {offset}"
+            )
+        del ds
         self._end = timer()
         
         if self.verbose:
-            print(f"SKS tests calculation completed in {self._end - self._start:.4f} seconds.")
-        
-        cols = list(zip(*results))
-        res_val = {
-            "metric_means": np.concatenate([x.numpy() for x in cols[0]]),
-            "metric_stds":  np.concatenate([x.numpy() for x in cols[1]]),
-            "metric_lists": np.concatenate([x.numpy() for x in cols[2]]),
-        }
+            print(f"SKS tests calculation completed in " f"{self._end - self._start:.4f} seconds.")
         self.Results.append(GMetrics.base.TwoSampleTestResult(datetime.datetime.now().isoformat(), "SKS Test_tf_prefetched", {**self.param_dict, "backend": "tf_prefetched"}, res_val))
 
 
@@ -337,17 +503,8 @@ class PrefetchedSWDMetric(GMetrics.SWDMetric, PrefetchedMixin):
         from timeit import default_timer as timer
 
         dtype = tf.as_dtype(self.Inputs.dtype)
-        ndims = self.Inputs.ndims
         dirs = tf.cast(self.directions, dtype)
         
-        niter = int(self.get_niter_batch_size_tf()[0])
-        batch_size = int(self.get_niter_batch_size_tf()[1])
-        max_vectorize_calc = int(tf.maximum(max_vectorize, ndims))
-        
-        chunk_size = int(max_vectorize_calc // ndims)
-        if chunk_size > niter: chunk_size = niter
-        if chunk_size < 1: chunk_size = 1
-
         def compute_swd_native(d1_chunk, d2_chunk, gpu_dev, cpu_dev):
             """
             Input: [Chunk, Batch, Dim]
@@ -374,29 +531,51 @@ class PrefetchedSWDMetric(GMetrics.SWDMetric, PrefetchedMixin):
                 
                 return swd_mean, swd_std, wd_proj
 
+        
         self._start = timer()
-        
-        ds, _, _ = self._build_pipeline(max_vectorize, compute_swd_native, gpu_device=gpu_dev, cpu_device= cpu_dev)
-        results = [list(x) for x in ds]
-        
-        self._end = timer()
-        
-        if getattr(self, "verbose", False):
-            print(f"SWD tests calculation completed in {self._end - self._start:.4f} seconds.")
-        
-        cols = list(zip(*results))
+
+        ds, niter, chunk_size = self._build_pipeline(
+            max_vectorize,
+            compute_swd_native,
+            gpu_device=gpu_dev,
+            cpu_device=cpu_dev
+        )
+        # Stesso dtype dei risultati TensorFlow
+        np_dtype = tf.as_dtype(self.Inputs.dtype).as_numpy_dtype
+        nslices = int(tf.shape(dirs)[0])
+        # Preallocazione degli array nella RAM CPU
         res_val = {
-            "metric_means": np.concatenate([x.numpy() for x in cols[0]]),
-            "metric_stds":  np.concatenate([x.numpy() for x in cols[1]]),
-            "metric_lists": np.concatenate([x.numpy() for x in cols[2]]),
+            "metric_means": np.empty((niter,), dtype=np_dtype),
+            "metric_stds":  np.empty((niter,), dtype=np_dtype),
+            "metric_lists": np.empty((niter, nslices), dtype=np_dtype),
         }
-        
-        self.Results.append(GMetrics.base.TwoSampleTestResult(
-            datetime.datetime.now().isoformat(), 
-            "SWD Test_tf_prefetched", 
-            {**self.param_dict, "backend": "tf_prefetched"}, 
-            res_val
-        ))
+
+        offset = 0
+
+        for tensors in ds:
+            # Trasferisce soltanto il chunk corrente in RAM CPU
+            values = [t.numpy() for t in tensors]
+            n_chunk = values[0].shape[0]
+            end = offset + n_chunk
+            if end > niter:
+                raise RuntimeError("More iterations than expected")
+            # Memorizza i risultati negli array NumPy definitivi
+            for key, value in zip(res_val, values):
+                res_val[key][offset:end] = value
+            offset = end
+            # Rilascia i riferimenti ai tensori temporanei
+            del tensors, values
+        if offset != niter:
+            raise RuntimeError(
+                f"Expected {niter} iterations, got {offset}"
+            )
+        del ds
+        self._end = timer()
+
+        if self.verbose:
+            print(f"SWD tests calculation completed in " f"{self._end - self._start:.4f} seconds.")
+        self.Results.append(GMetrics.base.TwoSampleTestResult(datetime.datetime.now().isoformat(), "SWD Test_tf_prefetched", {**self.param_dict, "backend": "tf_prefetched"}, res_val))
+
 
 
 
@@ -478,7 +657,7 @@ class BootstrapDistribution(tfd.Distribution):
         E_bins = [256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 4194304]
         
         with tf.device(self._device):
-            indices = tf.random.stateless_uniform(
+            indices = tf.random.stateless_uniform( # sample with replacement from the data indices
                 shape=[n],
                 seed=seed,
                 minval=0,
