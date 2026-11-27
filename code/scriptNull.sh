@@ -12,23 +12,23 @@
 
 #SUBMISSIONS_DIR="../results/Dataset_2/submissions"
 
-REFERENCE_FILE="../results/Dataset_3/data/dataset_3_full.hdf5"
-OUTPUT_DIR="../results/Dataset_3/"
-LOG_DIR="../results/Dataset_3/logs"
+REFERENCE_FILE="../results/Dataset_1_pions/data/dataset_1_pions_1.hdf5"
+OUTPUT_DIR="../results/Dataset_1_pions/train_null/"
+LOG_DIR="../results/Dataset_1_pions/logs"
 
 # ==========================================
 # Python Script Parameters
 # ==========================================
 PYTHON_SCRIPT="evaluate_hypothesis.py" 
-PARTICLE_TYPE="electron"  #pion, photon, electron
-DATASET="3"  # 1, 2, or 3
+PARTICLE_TYPE="pion"  #pion, photon, electron
+DATASET="1"  # 1, 2, or 3
 MODE="all"
 # Using arrays for arguments that take multiple values
 METRICS=("ks" "swd" "sks") #"ks" "swd" "sks" "mmd"
 BATCHSIZES=("50000" )  # batch sizes for evaluation
 NITER="1000"
 NSLICES="200"  #slices for SWD, SKS default: 200
-MIN_ENERGY="0.01515"  # minimal readout per voxel, ds1: 10, ds2/3: 0.5 keV / 0.033= 0.01515 scaling factor
+MIN_ENERGY="10"  # minimal readout per voxel, ds1: 10, ds2/3: 0.5 keV / 0.033= 0.01515 scaling factor
 SMALL_SAMPLE="1"
 CPU="/CPU:2"  # choose CPU from available
 GPU="/device:GPU:2"  # choose GPU from available
