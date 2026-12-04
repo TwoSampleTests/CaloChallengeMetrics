@@ -1,0 +1,252 @@
+
+KS - Batch size: 100
+BoloGAN: 0.37797619047619047
+Calo-VQ: 0.17857142857142858
+CaloDiffusion: 0.04265873015873016
+CaloFlow (student): 0.05357142857142857
+CaloFlow (teacher): 0.04365079365079365
+CaloForest: 0.09325396825396826
+CaloGraph: 0.07242063492063493
+CaloINN: 0.06349206349206349
+CaloMan: 0.4851190476190476
+CaloShowerGAN: 0.06646825396825397
+CaloVAE+INN: 0.08928571428571429
+DNNCaloSim*: 0.047619047619047616
+
+KS - Batch size: 500
+BoloGAN: 1.0
+Calo-VQ: 0.8442460317460317
+CaloDiffusion: 0.04265873015873016
+CaloFlow (student): 0.0882936507936508
+CaloFlow (teacher): 0.05853174603174603
+CaloForest: 0.3263888888888889
+CaloGraph: 0.14583333333333334
+CaloINN: 0.07142857142857142
+CaloMan: 1.0
+CaloShowerGAN: 0.1259920634920635
+CaloVAE+INN: 0.19146825396825398
+DNNCaloSim*: 0.04563492063492063
+
+KS - Batch size: 1000
+BoloGAN: 1.0
+Calo-VQ: 0.998015873015873
+CaloDiffusion: 0.051587301587301584
+CaloFlow (student): 0.1259920634920635
+CaloFlow (teacher): 0.0763888888888889
+CaloForest: 0.6458333333333334
+CaloGraph: 0.30753968253968256
+CaloINN: 0.09126984126984126
+CaloMan: 1.0
+CaloShowerGAN: 0.2748015873015873
+CaloVAE+INN: 0.5396825396825397
+DNNCaloSim*: 0.05357142857142857
+
+KS - Batch size: 10000
+BoloGAN: 1.0
+Calo-VQ: 1.0
+CaloDiffusion: 0.0873015873015873
+CaloFlow (student): 0.8640873015873016
+CaloFlow (teacher): 0.251984126984127
+CaloForest: 1.0
+CaloGraph: 1.0
+CaloINN: 0.9067460317460317
+CaloMan: 1.0
+CaloShowerGAN: 1.0
+CaloVAE+INN: 1.0
+DNNCaloSim*: 0.05853174603174603
+
+KS - Batch size: 20000
+BoloGAN: 1.0
+Calo-VQ: 1.0
+CaloDiffusion: 0.18253968253968253
+CaloFlow (student): 1.0
+CaloFlow (teacher): 0.6111111111111112
+CaloForest: 1.0
+CaloGraph: 1.0
+CaloINN: 1.0
+CaloMan: 1.0
+CaloShowerGAN: 1.0
+CaloVAE+INN: 1.0
+DNNCaloSim*: 0.10515873015873016
+
+KS - Batch size: 50000
+BoloGAN: 1.0
+Calo-VQ: 1.0
+CaloDiffusion: 0.527
+CaloFlow (student): 1.0
+CaloFlow (teacher): 1.0
+CaloForest: 1.0
+CaloGraph: 1.0
+CaloINN: 1.0
+CaloMan: 1.0
+CaloShowerGAN: 1.0
+CaloVAE+INN: 1.0
+DNNCaloSim*: 0.235
+
+SKS - Batch size: 100
+BoloGAN: 0.035
+Calo-VQ: 0.059
+CaloDiffusion: 0.043
+CaloFlow (student): 0.036
+CaloFlow (teacher): 0.037
+CaloForest: 0.057
+CaloGraph: 0.049
+CaloINN: 0.044
+CaloMan: 0.259
+CaloShowerGAN: 0.046
+CaloVAE+INN: 0.046
+DNNCaloSim*: 0.036
+
+SKS - Batch size: 500
+BoloGAN: 0.133
+Calo-VQ: 0.321
+CaloDiffusion: 0.068
+CaloFlow (student): 0.075
+CaloFlow (teacher): 0.052
+CaloForest: 0.195
+CaloGraph: 0.128
+CaloINN: 0.061
+CaloMan: 1.0
+CaloShowerGAN: 0.057
+CaloVAE+INN: 0.074
+DNNCaloSim*: 0.048
+
+SKS - Batch size: 1000
+BoloGAN: 0.311
+Calo-VQ: 0.972
+CaloDiffusion: 0.09
+CaloFlow (student): 0.119
+CaloFlow (teacher): 0.074
+CaloForest: 0.496
+CaloGraph: 0.452
+CaloINN: 0.064
+CaloMan: 1.0
+CaloShowerGAN: 0.074
+CaloVAE+INN: 0.115
+DNNCaloSim*: 0.061
+
+SKS - Batch size: 10000
+BoloGAN: 1.0
+Calo-VQ: 1.0
+CaloDiffusion: 0.651
+CaloFlow (student): 1.0
+CaloFlow (teacher): 0.854
+CaloForest: 1.0
+CaloGraph: 1.0
+CaloINN: 0.777
+CaloMan: 1.0
+CaloShowerGAN: 0.482
+CaloVAE+INN: 1.0
+DNNCaloSim*: 0.159
+
+SKS - Batch size: 20000
+BoloGAN: 1.0
+Calo-VQ: 1.0
+CaloDiffusion: 0.98
+CaloFlow (student): 1.0
+CaloFlow (teacher): 1.0
+CaloForest: 1.0
+CaloGraph: 1.0
+CaloINN: 1.0
+CaloMan: 1.0
+CaloShowerGAN: 1.0
+CaloVAE+INN: 1.0
+DNNCaloSim*: 0.378
+
+SKS - Batch size: 50000
+BoloGAN: 1.0
+Calo-VQ: 1.0
+CaloDiffusion: 1.0
+CaloFlow (student): 1.0
+CaloFlow (teacher): 1.0
+CaloForest: 1.0
+CaloGraph: 1.0
+CaloINN: 1.0
+CaloMan: 1.0
+CaloShowerGAN: 1.0
+CaloVAE+INN: 1.0
+DNNCaloSim*: 1.0
+
+SWD - Batch size: 100
+BoloGAN: 0.048
+Calo-VQ: 0.052
+CaloDiffusion: 0.042
+CaloFlow (student): 0.041
+CaloFlow (teacher): 0.029
+CaloForest: 0.03
+CaloGraph: 0.031
+CaloINN: 0.038
+CaloMan: 0.086
+CaloShowerGAN: 0.039
+CaloVAE+INN: 0.08
+DNNCaloSim*: 0.054
+
+SWD - Batch size: 500
+BoloGAN: 0.08
+Calo-VQ: 0.088
+CaloDiffusion: 0.044
+CaloFlow (student): 0.039
+CaloFlow (teacher): 0.044
+CaloForest: 0.064
+CaloGraph: 0.07
+CaloINN: 0.065
+CaloMan: 0.24
+CaloShowerGAN: 0.05
+CaloVAE+INN: 0.193
+DNNCaloSim*: 0.054
+
+SWD - Batch size: 1000
+BoloGAN: 0.107
+Calo-VQ: 0.115
+CaloDiffusion: 0.051
+CaloFlow (student): 0.054
+CaloFlow (teacher): 0.056
+CaloForest: 0.146
+CaloGraph: 0.156
+CaloINN: 0.071
+CaloMan: 0.607
+CaloShowerGAN: 0.059
+CaloVAE+INN: 0.26
+DNNCaloSim*: 0.06
+
+SWD - Batch size: 10000
+BoloGAN: 1.0
+Calo-VQ: 0.905
+CaloDiffusion: 0.093
+CaloFlow (student): 0.367
+CaloFlow (teacher): 0.117
+CaloForest: 1.0
+CaloGraph: 1.0
+CaloINN: 0.138
+CaloMan: 1.0
+CaloShowerGAN: 0.126
+CaloVAE+INN: 0.973
+DNNCaloSim*: 0.139
+
+SWD - Batch size: 20000
+BoloGAN: 1.0
+Calo-VQ: 1.0
+CaloDiffusion: 0.153
+CaloFlow (student): 0.856
+CaloFlow (teacher): 0.234
+CaloForest: 1.0
+CaloGraph: 1.0
+CaloINN: 0.338
+CaloMan: 1.0
+CaloShowerGAN: 0.458
+CaloVAE+INN: 1.0
+DNNCaloSim*: 0.363
+
+SWD - Batch size: 50000
+BoloGAN: 1.0
+Calo-VQ: 1.0
+CaloDiffusion: 0.358
+CaloFlow (student): 1.0
+CaloFlow (teacher): 0.636
+CaloForest: 1.0
+CaloGraph: 1.0
+CaloINN: 0.919
+CaloMan: 1.0
+CaloShowerGAN: 1.0
+CaloVAE+INN: 1.0
+DNNCaloSim*: 0.996

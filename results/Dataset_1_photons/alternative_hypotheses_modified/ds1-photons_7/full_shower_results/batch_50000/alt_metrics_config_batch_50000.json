@@ -1,0 +1,197 @@
+{
+    "HLF_metrics": {
+        "mmd": {
+            "name": "mmd",
+            "gpu_dev": "/device:GPU:0",
+            "cpu_dev": "/CPU:0",
+            "object_name": "MMDMetricNull",
+            "class_name": "GMetrics.MMDMetric",
+            "kwargs": {
+                "degree": 4,
+                "block_size": 10000,
+                "normalise": false,
+                "verbose": true
+            },
+            "result_key": "metric_list",
+            "scale_func": "callable: <lambda>",
+            "scale_func_string": "lambda ns, ndims: 1",
+            "test_config": {
+                "niter": 1000,
+                "batch_size_test": 50000,
+                "batch_size_gen": 100000,
+                "small_sample_threshold": 1,
+                "dtype_input": "float32",
+                "seed_input": 42,
+                "use_tf": true,
+                "mirror_strategy": false,
+                "verbose": false
+            },
+            "max_vectorize": 8,
+            "latex": "$t_{\\mathrm{MMD}}$",
+            "null_file": "../results/Dataset_1_photons/alternative_hypotheses_modified/ds1-photons_7/full_shower_results/batch_50000/alt_hypotheses_batch_50000/MMD.json"
+        },
+        "ks": {
+            "name": "ks",
+            "gpu_dev": "/device:GPU:0",
+            "cpu_dev": "/CPU:0",
+            "object_name": "KSTestNull",
+            "class_name": "GMetrics.KSTest",
+            "kwargs": {
+                "verbose": false
+            },
+            "result_key": "statistic_means",
+            "scale_func": "callable: <lambda>",
+            "scale_func_string": "lambda ns, _: np.sqrt(ns)",
+            "test_config": {
+                "niter": 1000,
+                "batch_size_test": 50000,
+                "batch_size_gen": 100000,
+                "small_sample_threshold": 1,
+                "dtype_input": "float32",
+                "seed_input": 42,
+                "use_tf": true,
+                "mirror_strategy": false,
+                "verbose": false
+            },
+            "max_vectorize": 6480,
+            "latex": "$t_{\\overline{\\mathrm{KS}}}$",
+            "null_file": "../results/Dataset_1_photons/alternative_hypotheses_modified/ds1-photons_7/full_shower_results/batch_50000/alt_hypotheses_batch_50000/KS.json",
+            "thresholds": [
+                [
+                    0.68,
+                    [
+                        682,
+                        321
+                    ],
+                    5.615010738372803
+                ],
+                [
+                    0.95,
+                    [
+                        952,
+                        51
+                    ],
+                    5.799273490905762
+                ],
+                [
+                    0.99,
+                    [
+                        992,
+                        11
+                    ],
+                    5.920677185058594
+                ]
+            ]
+        },
+        "sks": {
+            "name": "sks",
+            "gpu_dev": "/device:GPU:0",
+            "cpu_dev": "/CPU:0",
+            "object_name": "SKSTestNull",
+            "class_name": "GMetrics.SKSTest",
+            "kwargs": {
+                "nslices": 200,
+                "seed_slicing": 42,
+                "verbose": false
+            },
+            "result_key": "metric_means",
+            "scale_func": "callable: <lambda>",
+            "scale_func_string": "lambda ns, _: np.sqrt(ns)",
+            "test_config": {
+                "niter": 1000,
+                "batch_size_test": 50000,
+                "batch_size_gen": 100000,
+                "small_sample_threshold": 1,
+                "dtype_input": "float32",
+                "seed_input": 42,
+                "use_tf": true,
+                "mirror_strategy": false,
+                "verbose": false
+            },
+            "max_vectorize": 10,
+            "latex": "$t_{\\mathrm{SKS}}$",
+            "null_file": "../results/Dataset_1_photons/alternative_hypotheses_modified/ds1-photons_7/full_shower_results/batch_50000/alt_hypotheses_batch_50000/SKS.json",
+            "thresholds": [
+                [
+                    0.68,
+                    [
+                        680,
+                        320
+                    ],
+                    8.992094993591309
+                ],
+                [
+                    0.95,
+                    [
+                        950,
+                        50
+                    ],
+                    9.072732925415039
+                ],
+                [
+                    0.99,
+                    [
+                        990,
+                        10
+                    ],
+                    9.119091987609863
+                ]
+            ]
+        },
+        "swd": {
+            "name": "swd",
+            "gpu_dev": "/device:GPU:0",
+            "cpu_dev": "/CPU:0",
+            "object_name": "SWDMetricNull",
+            "class_name": "GMetrics.SWDMetric",
+            "kwargs": {
+                "nslices": 200,
+                "seed_slicing": 42,
+                "verbose": false
+            },
+            "result_key": "metric_means",
+            "scale_func": "callable: <lambda>",
+            "scale_func_string": "lambda ns, ndims: np.sqrt(ns/ndims)",
+            "test_config": {
+                "niter": 1000,
+                "batch_size_test": 50000,
+                "batch_size_gen": 100000,
+                "small_sample_threshold": 1,
+                "dtype_input": "float32",
+                "seed_input": 42,
+                "use_tf": true,
+                "mirror_strategy": false,
+                "verbose": false
+            },
+            "max_vectorize": 10,
+            "latex": "$t_{\\mathrm{SW}}$",
+            "null_file": "../results/Dataset_1_photons/alternative_hypotheses_modified/ds1-photons_7/full_shower_results/batch_50000/alt_hypotheses_batch_50000/SWD.json",
+            "thresholds": [
+                [
+                    0.68,
+                    [
+                        680,
+                        320
+                    ],
+                    932.9071655273438
+                ],
+                [
+                    0.95,
+                    [
+                        950,
+                        50
+                    ],
+                    992.4210815429688
+                ],
+                [
+                    0.99,
+                    [
+                        990,
+                        10
+                    ],
+                    1058.785888671875
+                ]
+            ]
+        }
+    }
+}

@@ -1,0 +1,342 @@
+
+KS - Batch size: 100
+Calo-VQ: 0.129
+CaloDREAM: 0.048
+CaloDiT: 0.11
+CaloDiffusion: 0.059
+CaloINN: 0.055
+CaloLatent: 0.247
+CaloPointFlow: 0.052
+CaloScore: 0.052
+CaloScore (distilled): 0.063
+CaloScore (single-shot): 0.06
+CaloVAE+INN: 1.0
+DeepTree: 0.079
+MDMA: 0.375
+SuperCalo: 0.045
+conv. L2LFlows: 0.045
+iCaloFlow (student): 0.048
+iCaloFlow (teacher): 0.05
+
+KS - Batch size: 500
+Calo-VQ: 1.0
+CaloDREAM: 0.045
+CaloDiT: 0.671
+CaloDiffusion: 0.095
+CaloINN: 0.075
+CaloLatent: 1.0
+CaloPointFlow: 0.128
+CaloScore: 0.066
+CaloScore (distilled): 0.128
+CaloScore (single-shot): 0.112
+CaloVAE+INN: 1.0
+DeepTree: 0.483
+MDMA: 1.0
+SuperCalo: 0.057
+conv. L2LFlows: 0.066
+iCaloFlow (student): 0.064
+iCaloFlow (teacher): 0.062
+
+KS - Batch size: 1000
+Calo-VQ: 1.0
+CaloDREAM: 0.052
+CaloDiT: 1.0
+CaloDiffusion: 0.102
+CaloINN: 0.1
+CaloLatent: 1.0
+CaloPointFlow: 0.212
+CaloScore: 0.062
+CaloScore (distilled): 0.183
+CaloScore (single-shot): 0.148
+CaloVAE+INN: 1.0
+DeepTree: 0.929
+MDMA: 1.0
+SuperCalo: 0.08
+conv. L2LFlows: 0.063
+iCaloFlow (student): 0.08
+iCaloFlow (teacher): 0.049
+
+KS - Batch size: 10000
+Calo-VQ: 1.0
+CaloDREAM: 0.121
+CaloDiT: 1.0
+CaloDiffusion: 1.0
+CaloINN: 0.998
+CaloLatent: 1.0
+CaloPointFlow: 1.0
+CaloScore: 0.326
+CaloScore (distilled): 1.0
+CaloScore (single-shot): 1.0
+CaloVAE+INN: 1.0
+DeepTree: 1.0
+MDMA: 1.0
+SuperCalo: 0.72
+conv. L2LFlows: 0.265
+iCaloFlow (student): 0.639
+iCaloFlow (teacher): 0.077
+
+KS - Batch size: 20000
+Calo-VQ: 1.0
+CaloDREAM: 0.322
+CaloDiT: 1.0
+CaloDiffusion: 1.0
+CaloINN: 1.0
+CaloLatent: 1.0
+CaloPointFlow: 1.0
+CaloScore: 1.0
+CaloScore (distilled): 1.0
+CaloScore (single-shot): 1.0
+CaloVAE+INN: 1.0
+DeepTree: 1.0
+MDMA: 1.0
+SuperCalo: 1.0
+conv. L2LFlows: 0.614
+iCaloFlow (student): 1.0
+iCaloFlow (teacher): 0.158
+
+KS - Batch size: 50000
+Calo-VQ: 1.0
+CaloDREAM: 1.0
+CaloDiT: 1.0
+CaloDiffusion: 1.0
+CaloINN: 1.0
+CaloLatent: 1.0
+CaloPointFlow: 1.0
+CaloScore: 1.0
+CaloScore (distilled): 1.0
+CaloScore (single-shot): 1.0
+CaloVAE+INN: 1.0
+DeepTree: 1.0
+MDMA: 1.0
+SuperCalo: 1.0
+conv. L2LFlows: 1.0
+iCaloFlow (student): 1.0
+iCaloFlow (teacher): 0.669
+
+SKS - Batch size: 100
+Calo-VQ: 0.108
+CaloDREAM: 0.066
+CaloDiT: 0.046
+CaloDiffusion: 0.051
+CaloINN: 0.062
+CaloLatent: 0.076
+CaloPointFlow: 0.062
+CaloScore: 0.049
+CaloScore (distilled): 0.046
+CaloScore (single-shot): 0.045
+CaloVAE+INN: 0.197
+DeepTree: 0.245
+MDMA: 0.557
+SuperCalo: 0.042
+conv. L2LFlows: 0.045
+iCaloFlow (student): 0.06
+iCaloFlow (teacher): 0.056
+
+SKS - Batch size: 500
+Calo-VQ: 0.995
+CaloDREAM: 0.049
+CaloDiT: 0.06
+CaloDiffusion: 0.05
+CaloINN: 0.06
+CaloLatent: 0.358
+CaloPointFlow: 0.243
+CaloScore: 0.054
+CaloScore (distilled): 0.057
+CaloScore (single-shot): 0.058
+CaloVAE+INN: 1.0
+DeepTree: 1.0
+MDMA: 1.0
+SuperCalo: 0.051
+conv. L2LFlows: 0.051
+iCaloFlow (student): 0.07
+iCaloFlow (teacher): 0.062
+
+SKS - Batch size: 1000
+Calo-VQ: 1.0
+CaloDREAM: 0.075
+CaloDiT: 0.093
+CaloDiffusion: 0.069
+CaloINN: 0.104
+CaloLatent: 1.0
+CaloPointFlow: 1.0
+CaloScore: 0.065
+CaloScore (distilled): 0.077
+CaloScore (single-shot): 0.071
+CaloVAE+INN: 1.0
+DeepTree: 1.0
+MDMA: 1.0
+SuperCalo: 0.072
+conv. L2LFlows: 0.082
+iCaloFlow (student): 0.149
+iCaloFlow (teacher): 0.071
+
+SKS - Batch size: 10000
+Calo-VQ: 1.0
+CaloDREAM: 0.118
+CaloDiT: 0.811
+CaloDiffusion: 0.218
+CaloINN: 1.0
+CaloLatent: 1.0
+CaloPointFlow: 1.0
+CaloScore: 0.702
+CaloScore (distilled): 0.999
+CaloScore (single-shot): 0.973
+CaloVAE+INN: 1.0
+DeepTree: 1.0
+MDMA: 1.0
+SuperCalo: 0.212
+conv. L2LFlows: 0.35
+iCaloFlow (student): 1.0
+iCaloFlow (teacher): 0.17
+
+SKS - Batch size: 20000
+Calo-VQ: 1.0
+CaloDREAM: 0.176
+CaloDiT: 1.0
+CaloDiffusion: 0.572
+CaloINN: 1.0
+CaloLatent: 1.0
+CaloPointFlow: 1.0
+CaloScore: 1.0
+CaloScore (distilled): 1.0
+CaloScore (single-shot): 1.0
+CaloVAE+INN: 1.0
+DeepTree: 1.0
+MDMA: 1.0
+SuperCalo: 0.414
+conv. L2LFlows: 0.989
+iCaloFlow (student): 1.0
+iCaloFlow (teacher): 0.289
+
+SKS - Batch size: 50000
+Calo-VQ: 1.0
+CaloDREAM: 0.518
+CaloDiT: 1.0
+CaloDiffusion: 1.0
+CaloINN: 1.0
+CaloLatent: 1.0
+CaloPointFlow: 1.0
+CaloScore: 1.0
+CaloScore (distilled): 1.0
+CaloScore (single-shot): 1.0
+CaloVAE+INN: 1.0
+DeepTree: 1.0
+MDMA: 1.0
+SuperCalo: 1.0
+conv. L2LFlows: 1.0
+iCaloFlow (student): 1.0
+iCaloFlow (teacher): 1.0
+
+SWD - Batch size: 100
+Calo-VQ: 0.062
+CaloDREAM: 0.04
+CaloDiT: 0.797
+CaloDiffusion: 0.05
+CaloINN: 0.062
+CaloLatent: 0.093
+CaloPointFlow: 0.241
+CaloScore: 0.049
+CaloScore (distilled): 0.05
+CaloScore (single-shot): 0.051
+CaloVAE+INN: 0.065
+DeepTree: 0.849
+MDMA: 0.991
+SuperCalo: 0.053
+conv. L2LFlows: 0.049
+iCaloFlow (student): 0.046
+iCaloFlow (teacher): 0.05
+
+SWD - Batch size: 500
+Calo-VQ: 0.075
+CaloDREAM: 0.054
+CaloDiT: 0.999
+CaloDiffusion: 0.051
+CaloINN: 0.058
+CaloLatent: 0.437
+CaloPointFlow: 0.845
+CaloScore: 0.05
+CaloScore (distilled): 0.05
+CaloScore (single-shot): 0.053
+CaloVAE+INN: 0.159
+DeepTree: 1.0
+MDMA: 1.0
+SuperCalo: 0.05
+conv. L2LFlows: 0.043
+iCaloFlow (student): 0.071
+iCaloFlow (teacher): 0.05
+
+SWD - Batch size: 1000
+Calo-VQ: 0.114
+CaloDREAM: 0.048
+CaloDiT: 1.0
+CaloDiffusion: 0.054
+CaloINN: 0.079
+CaloLatent: 0.999
+CaloPointFlow: 1.0
+CaloScore: 0.059
+CaloScore (distilled): 0.062
+CaloScore (single-shot): 0.063
+CaloVAE+INN: 0.327
+DeepTree: 1.0
+MDMA: 1.0
+SuperCalo: 0.053
+conv. L2LFlows: 0.057
+iCaloFlow (student): 0.064
+iCaloFlow (teacher): 0.06
+
+SWD - Batch size: 10000
+Calo-VQ: 1.0
+CaloDREAM: 0.051
+CaloDiT: 1.0
+CaloDiffusion: 0.093
+CaloINN: 0.986
+CaloLatent: 1.0
+CaloPointFlow: 1.0
+CaloScore: 0.081
+CaloScore (distilled): 0.112
+CaloScore (single-shot): 0.211
+CaloVAE+INN: 1.0
+DeepTree: 1.0
+MDMA: 1.0
+SuperCalo: 0.083
+conv. L2LFlows: 0.141
+iCaloFlow (student): 0.257
+iCaloFlow (teacher): 0.073
+
+SWD - Batch size: 20000
+Calo-VQ: 1.0
+CaloDREAM: 0.083
+CaloDiT: 1.0
+CaloDiffusion: 0.177
+CaloINN: 1.0
+CaloLatent: 1.0
+CaloPointFlow: 1.0
+CaloScore: 0.111
+CaloScore (distilled): 0.228
+CaloScore (single-shot): 0.694
+CaloVAE+INN: 1.0
+DeepTree: 1.0
+MDMA: 1.0
+SuperCalo: 0.123
+conv. L2LFlows: 0.211
+iCaloFlow (student): 0.417
+iCaloFlow (teacher): 0.098
+
+SWD - Batch size: 50000
+Calo-VQ: 1.0
+CaloDREAM: 0.19
+CaloDiT: 1.0
+CaloDiffusion: 0.861
+CaloINN: 1.0
+CaloLatent: 1.0
+CaloPointFlow: 1.0
+CaloScore: 0.334
+CaloScore (distilled): 1.0
+CaloScore (single-shot): 1.0
+CaloVAE+INN: 1.0
+DeepTree: 1.0
+MDMA: 1.0
+SuperCalo: 0.605
+conv. L2LFlows: 0.566
+iCaloFlow (student): 1.0
+iCaloFlow (teacher): 0.251
